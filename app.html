@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XJTU Date - 校园交友平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo { font-size: 24px; font-weight: 700; color: #e94560; }
+        .logo span { color: #fff; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            margin-left: 20px;
+            cursor: pointer;
+        }
+        .nav-links a:hover { color: #e94560; }
+        .nav-links .logout { color: #ff6b6b; }
+        
+        /* Pages */
+        .page { display: none; padding: 40px 20px; }
+        .page.active { display: block; }
+        
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .card h2 { color: #e94560; margin-bottom: 20px; }
+        .card p { color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255,255,255,0.8);
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        
+        /* Buttons */
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: #fff;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(233,69,96,0.3); }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            margin-left: 10px;
+        }
+        
+        /* Tags/Chips */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .chip {
+            padding: 8px 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .chip.selected {
+            background: #e94560;
+            border-color: #e94560;
+        }
+        .chip:hover { border-color: #e94560; }
+        
+        /* Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .alert-success { background: rgba(76,175,80,0.2); border: 1px solid #4caf50; }
+        .alert-error { background: rgba(244,67,54,0.2); border: 1px solid #f44336; }
+        .alert-info { background: rgba(33,150,243,0.2); border: 1px solid #2196f3; }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.7);
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #e94560;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Match Card */
+        .match-card {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        .match-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 30px;
+        }
+        .match-name { font-size: 28px; margin-bottom: 10px; }
+        .match-info { color: rgba(255,255,255,0.7); margin-bottom: 30px; }
+        .compatibility {
+            font-size: 48px;
+            color: #e94560;
+            margin: 20px 0;
+        }
+        
+        /* Hero for landing */
+        .hero { text-align: center; padding: 80px 20px; }
+        .hero h1 { font-size: 48px; margin-bottom: 20px; }
+        .hero p { font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 30px; }
+        
+        /* Hidden */
+        .hidden { display: none !important; }
+        
+        /* Step indicator */
+        .steps { display: flex; justify-content: center; margin-bottom: 40px; }
+        .step {
+            display: flex;
+            align-items: center;
+        }
+        .step-num {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        .step.active .step-num { background: #e94560; }
+        .step.completed .step-num { background: #4caf50; }
+        .step-line { width: 60px; height: 2px; background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+    <div id="landing-page" class="page active">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a onclick="showPage('login')">登录</a>
+                <a onclick="showPage('register')">注册</a>
+            </div>
+        </header>
+        <div class="hero">
+            <h1>在你的校园，遇见最合拍的人</h1>
+            <p>「非正交」— 基于表达而非标签的校园交友平台</p>
+            <button class="btn btn-primary" onclick="showPage('register')">开始寻找匹配</button>
+        </div>
+    </div>
+
+    <div id="login-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a onclick="showPage('landing')">首页</a>
+                <a onclick="showPage('register')">注册</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="card">
+                <h2>登录</h2>
+                <div id="login-alert"></div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="login-email" placeholder="your@stu.xjtu.edu.cn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="login-password" placeholder="输入密码" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a onclick="showPage('landing')">首页</a>
+                <a onclick="showPage('login')">登录</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="card">
+                <h2>注册</h2>
+                <div id="register-alert"></div>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>学校邮箱</label>
+                        <input type="email" id="register-email" placeholder="your@stu.xjtu.edu.cn" required>
+                        <small style="color: rgba(255,255,255,0.5);">仅限西安交通大学邮箱</small>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="register-password" placeholder="至少6位" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">注册</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="verify-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+        </header>
+        <div class="container">
+            <div class="card">
+                <h2>验证邮箱</h2>
+                <div id="verify-alert"></div>
+                <p style="color: rgba(255,255,255,0.7);">
+                    我们已向你的邮箱发送了一封验证邮件。<br>
+                    请点击邮件中的链接完成验证。验证成功后会自动跳回本页面。
+                </p>
+                <button class="btn btn-secondary" onclick="checkVerification()">去登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a class="logout" onclick="logout()">退出</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="steps">
+                <div class="step active"><div class="step-num">1</div></div>
+                <div class="step"><div class="step-line"></div></div>
+                <div class="step"><div class="step-num">2</div></div>
+                <div class="step"><div class="step-line"></div></div>
+                <div class="step"><div class="step-num">3</div></div>
+            </div>
+            <div class="card">
+                <h2>完善资料</h2>
+                <div id="profile-alert"></div>
+                <form onsubmit="handleProfileSubmit(event)">
+                    <div class="form-group">
+                        <label>昵称</label>
+                        <input type="text" id="profile-nickname" placeholder="你想被怎么称呼" required>
+                    </div>
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select id="profile-gender" required>
+                            <option value="">选择性别</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>自我介绍</label>
+                        <textarea id="profile-bio" placeholder="简单介绍一下你自己..." maxlength="500"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存并继续</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="questionnaire-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a class="logout" onclick="logout()">退出</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="steps">
+                <div class="step completed"><div class="step-num">✓</div></div>
+                <div class="step"><div class="step-line"></div></div>
+                <div class="step active"><div class="step-num">2</div></div>
+                <div class="step"><div class="step-line"></div></div>
+                <div class="step"><div class="step-num">3</div></div>
+            </div>
+            <div class="card">
+                <h2>深度了解问卷</h2>
+                <p style="color: rgba(255,255,255,0.7); margin-bottom: 30px;">
+                    请认真填写以下问题，这将帮助我们为你找到最合适的匹配。
+                </p>
+                <div id="questionnaire-alert"></div>
+                <form onsubmit="handleQuestionnaireSubmit(event)">
+                    <div id="questionnaire-fields"></div>
+                    <button type="submit" class="btn btn-primary">提交问卷</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="waiting-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a class="logout" onclick="logout()">退出</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="card match-card">
+                <div class="match-avatar">⏳</div>
+                <h2>问卷已提交！</h2>
+                <p style="color: rgba(255,255,255,0.7);">
+                    我们会在每周五公布匹配结果。<br>
+                    敬请期待！
+                </p>
+                <button class="btn btn-secondary" onclick="checkStatus()">检查状态</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="matched-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a class="logout" onclick="logout()">退出</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="card match-card">
+                <div class="match-avatar">🎉</div>
+                <h2>匹配成功！</h2>
+                <div id="match-result"></div>
+                <button class="btn btn-primary" onclick="startChat()">开始聊天</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-page" class="page">
+        <header>
+            <div class="logo">XJTU<span>Date</span></div>
+            <div class="nav-links">
+                <a onclick="showPage('waiting')">返回</a>
+                <a class="logout" onclick="logout()">退出</a>
+            </div>
+        </header>
+        <div class="container">
+            <div class="card">
+                <h2>匿名聊天</h2>
+                <p style="color: rgba(255,255,255,0.5); margin-bottom: 20px;">
+                    你们已成功匹配！可以开始聊天了。
+                </p>
+                <div id="chat-messages" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;"></div>
+                <form onsubmit="handleSendMessage(event)">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="chat-input" placeholder="输入消息..." style="flex: 1;">
+                        <button type="submit" class="btn btn-primary">发送</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (
+            localStorage.getItem('API_BASE_OVERRIDE') ||
+            `${window.location.origin}/api/v1`
+        ).replace(/\/$/, '');
+        
+        let currentUser = null;
+        let questionnaireTemplate = null;
+        let matchedPartner = null;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            handleStartupState();
+        });
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`${pageId}-page`).classList.add('active');
+            window.scrollTo(0, 0);
+            
+            if (pageId === 'questionnaire' && !questionnaireTemplate) {
+                loadQuestionnaireTemplate();
+            }
+        }
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showPage('landing');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_BASE}/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    currentUser = await res.json();
+                    checkStatus();
+                } else {
+                    logout();
+                }
+            } catch (e) {
+                console.error('Auth check failed:', e);
+                logout();
+            }
+        }
+        
+        async function handleLogin(e) {
+            e.preventDefault();
+            showLoading('login-alert');
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const formData = new FormData();
+                formData.append('username', email);
+                formData.append('password', password);
+                
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.access_token);
+                    const meRes = await fetch(`${API_BASE}/auth/me`, {
+                        headers: { 'Authorization': `Bearer ${data.access_token}` }
+                    });
+
+                    if (!meRes.ok) {
+                        const meData = await meRes.json();
+                        if (meRes.status === 403) {
+                            localStorage.setItem('pending_email', email);
+                            localStorage.removeItem('token');
+                            showPage('verify');
+                            showAlert('verify-alert', meData.detail || '请先完成邮箱验证，再回来登录。', 'info');
+                            return;
+                        }
+                        throw new Error(meData.detail || '登录状态获取失败');
+                    }
+
+                    localStorage.removeItem('pending_email');
+                    currentUser = await meRes.json();
+                    checkStatus();
+                } else {
+                    showAlert('login-alert', data.detail || '登录失败', 'error');
+                }
+            } catch (e) {
+                showAlert('login-alert', '网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        async function handleRegister(e) {
+            e.preventDefault();
+            showLoading('register-alert');
+            
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            if (!email.endsWith('@stu.xjtu.edu.cn') && !email.endsWith('@xjtu.edu.cn')) {
+                showAlert('register-alert', '仅限西安交通大学邮箱注册', 'error');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('pending_email', email);
+                    showAlert('register-alert', '注册成功！请查收验证邮件。验证完成后会自动回到这里。', 'success');
+                    setTimeout(() => showPage('verify'), 1200);
+                } else {
+                    showAlert('register-alert', data.detail || '注册失败', 'error');
+                }
+            } catch (e) {
+                showAlert('register-alert', '网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        function checkVerification() {
+            showPage('login');
+            prefillPendingEmail();
+            showAlert('login-alert', '验证成功后，请登录继续。', 'info');
+        }
+        
+        function handleStartupState() {
+            const token = localStorage.getItem('token');
+            const params = new URLSearchParams(window.location.search);
+            const verified = params.get('verified');
+            const verifiedEmail = params.get('email');
+
+            if (verified === '1') {
+                if (verifiedEmail) {
+                    localStorage.setItem('pending_email', verifiedEmail);
+                }
+                showPage('login');
+                prefillPendingEmail();
+                showAlert('login-alert', '邮箱验证成功，现在登录并继续完善资料。', 'success');
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return;
+            }
+
+            if (token) {
+                checkAuth();
+            } else {
+                showPage('landing');
+            }
+        }
+
+        function prefillPendingEmail() {
+            const pendingEmail = localStorage.getItem('pending_email');
+            const emailInput = document.getElementById('login-email');
+            if (pendingEmail && emailInput) {
+                emailInput.value = pendingEmail;
+            }
+        }
+
+        function checkProfile() {
+            if (!currentUser.nickname) {
+                showPage('profile');
+            } else {
+                checkQuestionnaire();
+            }
+        }
+        
+        async function handleProfileSubmit(e) {
+            e.preventDefault();
+            showLoading('profile-alert');
+            
+            const nickname = document.getElementById('profile-nickname').value;
+            const gender = document.getElementById('profile-gender').value;
+            const bio = document.getElementById('profile-bio').value;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/auth/me`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nickname, gender, bio })
+                });
+                
+                if (res.ok) {
+                    currentUser = await res.json();
+                    checkQuestionnaire();
+                } else {
+                    const data = await res.json();
+                    showAlert('profile-alert', data.detail || '保存失败', 'error');
+                }
+            } catch (e) {
+                showAlert('profile-alert', '网络错误', 'error');
+            }
+        }
+        
+        async function checkQuestionnaire() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/questionnaire/status`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    const status = await res.json();
+                    
+                    if (status.matched) {
+                        loadMatchedPartner();
+                    } else if (status.completed) {
+                        showPage('waiting');
+                    } else {
+                        showPage('questionnaire');
+                        loadQuestionnaireTemplate();
+                    }
+                }
+            } catch (e) {
+                console.error('Status check failed:', e);
+                showPage('questionnaire');
+            }
+        }
+        
+        async function loadQuestionnaireTemplate() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/questionnaire/template`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    questionnaireTemplate = await res.json();
+                    renderQuestionnaire();
+                }
+            } catch (e) {
+                console.error('Template load failed:', e);
+            }
+        }
+        
+        function renderQuestionnaire() {
+            const container = document.getElementById('questionnaire-fields');
+            container.innerHTML = '';
+            
+            questionnaireTemplate.fields.forEach(field => {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                
+                let input = '';
+                if (field.type === 'text') {
+                    input = `<input type="text" id="q_${field.name}" ${field.required ? 'required' : ''}>`;
+                } else if (field.type === 'textarea') {
+                    input = `<textarea id="q_${field.name}" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}"></textarea>`;
+                } else if (field.type === 'select') {
+                    input = `<select id="q_${field.name}" ${field.required ? 'required' : ''}>
+                        <option value="">请选择</option>
+                        ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>`;
+                } else if (field.type === 'multiselect') {
+                    input = `<div class="chips" id="q_${field.name}_chips">
+                        ${field.options.map(opt => `<span class="chip" data-value="${opt}" onclick="toggleChip(this)">${opt}</span>`).join('')}
+                    </div>
+                    <input type="hidden" id="q_${field.name}" ${field.required ? 'required' : ''}>`;
+                }
+                
+                div.innerHTML = `
+                    <label>${field.label}${field.required ? ' *' : ''}</label>
+                    ${input}
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function toggleChip(el) {
+            el.classList.toggle('selected');
+            updateMultiSelect();
+        }
+        
+        function updateMultiSelect() {
+            const chips = document.querySelectorAll('.chip.selected');
+            const values = Array.from(chips).map(c => c.dataset.value);
+            
+            document.querySelectorAll('[id^="q_"]').forEach(el => {
+                if (el.tagName === 'INPUT' && el.type === 'hidden') {
+                    el.value = JSON.stringify(values);
+                }
+            });
+        }
+        
+        async function handleQuestionnaireSubmit(e) {
+            e.preventDefault();
+            showLoading('questionnaire-alert');
+            
+            const responses = {};
+            
+            questionnaireTemplate.fields.forEach(field => {
+                const el = document.getElementById(`q_${field.name}`);
+                if (field.type === 'multiselect') {
+                    const chips = document.querySelectorAll(`#q_${field.name}_chips .chip.selected`);
+                    responses[field.name] = Array.from(chips).map(c => c.dataset.value);
+                } else if (el) {
+                    responses[field.name] = el.value;
+                }
+            });
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/questionnaire/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ responses })
+                });
+                
+                if (res.ok) {
+                    showAlert('questionnaire-alert', '问卷提交成功！', 'success');
+                    setTimeout(() => showPage('waiting'), 2000);
+                } else {
+                    const data = await res.json();
+                    showAlert('questionnaire-alert', data.detail || '提交失败', 'error');
+                }
+            } catch (e) {
+                showAlert('questionnaire-alert', '网络错误', 'error');
+            }
+        }
+        
+        async function loadMatchedPartner() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/matching/partner`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    matchedPartner = await res.json();
+                    showMatchedPage();
+                } else {
+                    showPage('waiting');
+                }
+            } catch (e) {
+                console.error('Partner load failed:', e);
+                showPage('waiting');
+            }
+        }
+        
+        function showMatchedPage() {
+            const result = document.getElementById('match-result');
+            result.innerHTML = `
+                <div class="match-avatar" style="background: linear-gradient(135deg, #4caf50, #8bc34a);">💕</div>
+                <div class="match-name">${matchedPartner.nickname || '匿名用户'}</div>
+                <div class="match-info">
+                    ${matchedPartner.gender ? (matchedPartner.gender === 'male' ? '男' : matchedPartner.gender === 'female' ? '女' : '其他') : ''}
+                    ${matchedPartner.bio ? '<br>' + matchedPartner.bio : ''}
+                </div>
+                <p style="color: #4caf50; margin-top: 20px;">${matchedPartner.compatibility_note || '你们已成功匹配！'}</p>
+            `;
+            showPage('matched');
+        }
+        
+        function startChat() {
+            showPage('chat');
+            loadMessages();
+            setInterval(loadMessages, 5000);
+        }
+        
+        async function loadMessages() {
+            if (!matchedPartner) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/messages/history/${matchedPartner.anonymous_id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    const messages = await res.json();
+                    renderMessages(messages);
+                }
+            } catch (e) {
+                console.error('Messages load failed:', e);
+            }
+        }
+        
+        function renderMessages(messages) {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = messages.map(m => {
+                const isMe = m.sender_anonymous_id !== matchedPartner.anonymous_id;
+                return `<div style="text-align: ${isMe ? 'right' : 'left'}; margin-bottom: 10px;">
+                    <span style="display: inline-block; padding: 10px 15px; border-radius: 15px; background: ${isMe ? '#e94560' : 'rgba(255,255,255,0.1)'}; max-width: 70%; word-break: break-word;">
+                        ${m.content}
+                    </span>
+                </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        async function handleSendMessage(e) {
+            e.preventDefault();
+            
+            const input = document.getElementById('chat-input');
+            const content = input.value.trim();
+            if (!content) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/messages/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        receiver_anonymous_id: matchedPartner.anonymous_id,
+                        content
+                    })
+                });
+                
+                if (res.ok) {
+                    input.value = '';
+                    loadMessages();
+                }
+            } catch (e) {
+                console.error('Send failed:', e);
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            currentUser = null;
+            matchedPartner = null;
+            showPage('landing');
+        }
+        
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+        
+        function showLoading(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = `<div class="loading"><div class="spinner"></div>加载中...</div>`;
+        }
+    </script>
+</body>
+</html>

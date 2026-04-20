@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XJTU Date · 西安交大校园交友平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e94560;
+        }
+
+        .logo span {
+            color: #fff;
+        }
+
+        nav a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #e94560;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            background: linear-gradient(120deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero h2 {
+            font-size: 24px;
+            font-weight: 400;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 40px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: rgba(255,255,255,0.6);
+            max-width: 600px;
+            margin: 0 auto 50px;
+            line-height: 1.8;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 60px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: transform 0.3s, background 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .feature-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #e94560;
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.7;
+        }
+
+        /* How it Works */
+        .how-it-works {
+            padding: 80px 40px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .how-it-works h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 60px;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            max-width: 250px;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+        }
+
+        .step h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: #e94560;
+            text-decoration: none;
+        }
+
+        /* Email Section */
+        .email-section {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .email-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .email-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .email-input input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .email-input input:focus {
+            border-color: #e94560;
+        }
+
+        .email-input button {
+            padding: 15px 30px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .email-input button:hover {
+            background: #ff6b6b;
+        }
+
+        .note {
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav a {
+                margin: 0 15px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero h2 {
+                font-size: 18px;
+            }
+
+            .email-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">XJTU<span>Date</span></div>
+        <nav>
+            <a href="#features">功能</a>
+            <a href="#how-it-works">如何使用</a>
+            <a href="#join">加入</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>在你的校园，遇见最合拍的人</h1>
+        <h2>「非正交」— 基于表达而非标签的校园交友平台</h2>
+        <p>告别左滑右滑的机械匹配，通过深度问卷让你用自然语言描述兴趣与经历，发现真正契合的人。</p>
+        
+        <div class="email-section" id="join">
+            <form class="email-input" onsubmit="handleSubmit(event)">
+                <input type="email" placeholder="输入你的交大邮箱" id="email" required>
+                <button type="submit">加入等待列表</button>
+            </form>
+            <p class="note">仅限 @stu.xjtu.edu.cn 邮箱注册 · 2024年秋季开放</p>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>深度问卷</h3>
+            <p>不是简单的标签选择，用自然语言描述你的兴趣、经历和价值观，让匹配更真实。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔮</div>
+            <h3>智能匹配</h3>
+            <p>基于 GPT/AI 驱动的匹配算法，每周定时公布匹配结果，遇见真正合拍的人。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>隐私保护</h3>
+            <p>匿名匹配机制，仅限校内邮箱验证，确保真实身份的同时保护你的隐私。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⏰</div>
+            <h3>每周配对</h3>
+            <p>不同于即时匹配，我们每周定时进行批量配对，给你有时间认真了解每个人。</p>
+        </div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+        <h2>如何运作</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h4>注册邮箱</h4>
+                <p>使用你的 @stu.xjtu.edu.cn 邮箱进行验证</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h4>填写问卷</h4>
+                <p>完成深度问卷，展示真实的你</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h4>等待匹配</h4>
+                <p>每周五公布匹配结果</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h4>开始聊天</h4>
+                <p>与匹配成功的人开始对话</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 XJTU Date · 西安交通大学 · 仅供学习交流使用</p>
+        <p>有问题？联系 <a href="mailto:contact@xjtudate.com">contact@xjtudate.com</a></p>
+    </footer>
+
+    <script>
+        if (window.location.pathname.endsWith('/app.html')) {
+            window.location.replace('/frontend/app.html' + window.location.search + window.location.hash);
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            
+            if (!email.endsWith('@stu.xjtu.edu.cn') && !email.endsWith('@xjtu.edu.cn')) {
+                alert('请使用西安交通大学邮箱 (@stu.xjtu.edu.cn) 注册');
+                return;
+            }
+            
+            // 模拟提交
+            const button = e.target.querySelector('button');
+            button.textContent = '提交中...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                alert('✨ 已加入等待列表！我们将在开放时通过邮箱通知你。');
+                button.textContent = '已加入 ✓';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
